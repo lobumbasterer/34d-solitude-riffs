@@ -131,6 +131,11 @@ h4{margin:.6rem 0 .4rem}
 .hbar i{display:block;height:100%;background:var(--accent)}
 .resume{border-left:4px solid var(--accent)}
 .resume p{margin:.2rem 0 0}
+.vgrid{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:16px;align-items:start}
+.vpots{display:flex;flex-direction:column;gap:8px;position:sticky;top:12px}
+.vhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.vnav{flex-wrap:nowrap;gap:6px;white-space:nowrap}
+@media (max-width:760px){.vgrid{grid-template-columns:1fr}.vpots{position:static;flex-direction:row;flex-wrap:wrap}.vpots button{flex:1 1 44%;padding:.6rem .4rem}.vnav{flex-wrap:wrap;white-space:normal}.vnav button{flex:1 1 auto}}
 </style>
 </head>
 <body>

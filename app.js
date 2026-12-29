@@ -291,6 +291,7 @@ function nextRoundLeft() {
 }
 function home(msg) {
   if (!USER) return loginScreen();
+  leaveInner();
   initSync();
   document.body.className = "home";
   var sess = validSess();
@@ -432,6 +433,7 @@ function go(d) {
 }
 function show() {
   document.body.className = "quiz";
+  markInner();
   ensureVPanel();
   $("#app").classList.remove("shake");
   var qi = S.list[S.i], q = Q[qi], sel = S.ans[qi] || [], fb = S.fb[qi], v = viewOf(qi);
@@ -520,6 +522,7 @@ function addHard() {
 
 function finish() {
   document.body.className = "quiz result";
+  markInner();
   var st = stats(), unchecked = S.list.length - st.c;
   if (!S.done) {
     S.done = true;
@@ -823,6 +826,7 @@ function vocabOpen() { vocabInit(); VC = { pot: 1, i: 0, flip: false, edit: null
 function vItems(p) { var arr = getJ('vocab2', []), r = []; arr.forEach(function (e, k) { if (e.p === p) r.push(k); }); return r; }
 function vocabScreen() {
   document.body.className = 'vocab';
+  markInner();
   var arr = getJ('vocab2', []);
   var h = '<div class="userbar"><button class="ghost" onclick="home()">Startseite</button></div><section class="card"><h2>Vokabeln</h2>';
   var missing = [];
@@ -835,19 +839,19 @@ function vocabScreen() {
   }
   var pots = '';
   for (var p = 1; p <= 5; p++) pots += '<button class="' + (VC.pot === p ? '' : 'ghost') + '" onclick="vPot(' + p + ')">' + VNAMES[p - 1] + ' (' + vItems(p).length + ')</button>';
-  h += '<div style="display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:16px;align-items:start"><div style="min-width:0">';
+  h += '<div class="vgrid"><div style="min-width:0">';
   var items = vItems(VC.pot);
   if (VC.pot < 5) {
     if (!items.length) h += '<p class="meta">In diesem Topf sind keine Karten.</p>';
     else {
       if (VC.i >= items.length) VC.i = 0;
       var k = items[VC.i], e = arr[k];
-      h += '<div style="display:flex;justify-content:space-between;align-items:center"><p class="meta" style="margin:0">Karte ' + (VC.i + 1) + ' von ' + items.length + '</p>' + vDelBtn(k) + '</div>';
+      h += '<div class="vhead"><p class="meta" style="margin:0">Karte ' + (VC.i + 1) + ' von ' + items.length + '</p>' + vDelBtn(k) + '</div>';
       h += '<div id="vcard" onclick="vFlip()" style="cursor:pointer;padding:24px;border:none;background:linear-gradient(rgba(0,0,0,.44),rgba(0,0,0,.44)),url(karte.jpg) center/cover no-repeat;color:#fff;border-radius:12px;min-height:120px">' + (VC.flip ? '' : '<b style="font-size:20px;color:#fff">' + esc(e.t) + '</b>');
       h += VC.flip ? '<p>' + (e.d ? esc(e.d) : '<i>Keine Beschreibung</i>') + '</p>' : '<p class="meta">Zum Umdrehen klicken</p>';
       h += '</div>';
       if (VC.edit === k) h += '<div class="vrow"><textarea data-k="' + k + '" rows="3" style="width:100%">' + esc(e.d) + '</textarea><div class="nav"><button onclick="vSaveBtn(this)">Speichern</button><button class="ghost" onclick="vEdit(null)">Abbrechen</button></div></div>';
-      h += '<div class="nav" style="flex-wrap:nowrap;gap:6px;white-space:nowrap"><button class="ghost" onclick="vNav(-1)">Zurück</button><button class="ghost" onclick="vEdit(' + k + ')">Beschreibung ändern</button>';
+      h += '<div class="nav vnav"><button class="ghost" onclick="vNav(-1)">Zurück</button><button class="ghost" onclick="vEdit(' + k + ')">Beschreibung ändern</button>';
       if (VC.flip) h += '<button onclick="vAnswer(true)" style="background:#1e6b3a;border-color:#1e6b3a;color:#fff">Verstanden</button><button onclick="vAnswer(false)" style="background:#800020;border-color:#800020;color:#fff">Noch üben</button>';
       h += '<button class="ghost" onclick="vNav(1)">Weiter</button></div>';
     }
@@ -861,7 +865,7 @@ function vocabScreen() {
     if (items.length) h += '<div class="nav"><button onclick="vBack()">Ausgewählte zurück in 1. Wiederholung</button></div>';
   }
   h += '</section></div>';
-  h += '<div style="display:flex;flex-direction:column;gap:8px;position:sticky;top:12px">' + pots + '</div></div>';
+  h += '<div class="vpots">' + pots + '</div></div>';
   $('#app').innerHTML = h;
 }
 function vPot(p) { VC = { pot: p, i: 0, flip: false, edit: null }; vocabScreen(); }
@@ -963,6 +967,28 @@ function vAdd() {
 var vStyle = document.createElement('style');
 vStyle.textContent = '#vpanel{display:none;position:fixed;top:80px;right:16px;width:250px;padding:12px;border:1px solid #555;border-radius:10px;background:#111;z-index:4;box-shadow:0 4px 16px rgba(0,0,0,.5)}#vpanel.vopen{display:block}#vplus{display:none;position:fixed;top:16px;right:16px;min-width:0;width:58px;height:58px;border-radius:50%;padding:0;font-size:38px;font-weight:900;line-height:1;border:2px solid #9fd8e0;box-shadow:0 0 14px rgba(159,216,224,.55);z-index:5}body.quiz #vplus{display:flex;align-items:center;justify-content:center;padding:0;box-sizing:border-box}.vrow{margin:10px 0}.vgrid{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:16px;align-items:start}.vpots{display:flex;flex-direction:column;gap:8px;position:sticky;top:12px}@media (max-width:760px){.vgrid{grid-template-columns:1fr}}';
 document.head.appendChild(vStyle);
+
+// Zurück-Taste: bleibt in der App und führt zur Startseite (Test oder Übung wird gespeichert).
+var innerMarked = false, ignorePop = false;
+function markInner() {
+  if (innerMarked) return;
+  innerMarked = true;
+  history.pushState({ inner: 1 }, "");
+}
+function leaveInner() {
+  if (!innerMarked) return;
+  innerMarked = false;
+  ignorePop = true;
+  history.back();
+}
+window.addEventListener("popstate", function () {
+  if (ignorePop) { ignorePop = false; return; }
+  innerMarked = false;
+  var cls = document.body.className || "";
+  if (cls.indexOf("vocab") >= 0) { home(); return; }
+  if (cls.indexOf("result") >= 0) { home(); return; }
+  if (cls.indexOf("quiz") >= 0) { pause(); }
+});
 
 function loginScreen() {
   document.body.className = "home login";
